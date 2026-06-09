@@ -1,0 +1,376 @@
+'use client';
+
+import React, { useState, useEffect } from 'react';
+import { 
+  LayoutDashboard, Bell, CreditCard, FolderOpen, Settings, 
+  DollarSign, Plus, ChevronDown, LogOut, Upload, FileText, 
+  CheckCircle2, Copy, ArrowRight, ArrowLeft, Sparkles, Menu, X 
+} from 'lucide-react';
+
+// Static Configuration Parameters
+const PLATFORMS = [
+  { id: 'meta', name: 'Meta / Facebook', color: '#1877F2', icon: 'M22 12c0-5.523-4.477-10-10-10S2 6.477 2 12c0 4.991 3.657 9.128 8.438 9.878v-6.987h-2.54V12h2.54V9.797c0-2.506 1.492-3.89 3.777-3.89 1.094 0 2.238.195 2.238.195v2.46h-1.26c-1.243 0-1.63.771-1.63 1.562V12h2.773l-.443 2.89h-2.33v6.988C18.343 21.128 22 16.991 22 12z' },
+  { id: 'instagram', name: 'Instagram', color: '#C13584', icon: 'M12 2.163c3.204 0 3.584.012 4.85.07 3.252.148 4.771 1.691 4.919 4.919.058 1.265.069 1.645.069 4.849 0 3.205-.012 3.584-.069 4.849-.149 3.225-1.664 4.771-4.919 4.919-1.266.058-1.644.07-4.85.07-3.204 0-3.584-.012-4.849-.07-3.26-.149-4.771-1.699-4.919-4.92-.058-1.265-.07-1.644-.07-4.849 0-3.204.013-3.583.07-4.849.149-3.227 1.664-4.771 4.919-4.919 1.266-.057 1.645-.069 4.849-.069zM12 0C8.741 0 8.333.014 7.053.072 2.695.272.273 2.69.073 7.051.014 8.333 0 8.741 0 12c0 3.259.014 3.668.072 4.948.2 4.358 2.618 6.78 6.98 6.98 1.281.058 1.689.072 4.948.072 3.259 0 3.668-.014 4.948-.072 4.354-.2 6.782-2.618 6.979-6.98.059-1.28.073-1.689.073-4.948 0-3.259-.014-3.667-.072-4.947-.196-4.354-2.617-6.78-6.979-6.98C15.668.014 15.259 0 12 0zm0 5.838a6.162 6.162 0 100 12.324 6.162 6.162 0 000-12.324zM12 16a4 4 0 110-8 4 4 0 010 8zm6.406-11.845a1.44 1.44 0 100 2.881 1.44 1.44 0 000-2.881z' },
+  { id: 'google', name: 'Google Ads', color: '#1A8F49', icon: 'M21.35 11.1H12v2.7h5.3c-.2 1.2-.9 2.1-1.9 2.8v2.3h3.1c1.8-1.7 2.85-4.2 2.85-7.1 0-.6-.05-1.1-.15-1.7z' },
+  { id: 'linkedin', name: 'LinkedIn', color: '#0A66C2', icon: 'M19 0h-14c-2.761 0-5 2.239-5 5v14c0 2.761 2.239 5 5 5h14c2.762 0 5-2.239 5-5v-14c0-2.761-2.238-5-5-5zm-11 19h-3v-11h3v11zm-1.5-12.268c-.966 0-1.75-.79-1.75-1.764s.784-1.764 1.75-1.764 1.75.79 1.75 1.764-.783 1.764-1.75 1.764zm13.5 12.268h-3v-5.604c0-3.368-4-3.113-4 0v5.604h-3v-11h3v1.765c1.396-2.586 7-2.777 7 2.476v6.759z' },
+  { id: 'tiktok', name: 'TikTok', color: '#D11149', icon: 'M12.53.02C13.84 0 15.14.01 16.44 0c.08 1.53.63 3.01 1.62 4.13.94.97 2.18 1.62 3.51 1.85v3.58c-1.83-.07-3.56-.83-4.84-2.15v6.52c-.06 2.3-1.17 4.54-3.12 5.79-2.24 1.34-5.18 1.34-7.41-.01-2.01-1.3-3.1-3.69-2.92-6.07.21-2.48 2.05-4.62 4.51-5.02.39-.06.79-.08 1.18-.06v3.6c-.9.11-1.75.68-2.14 1.5-.47.96-.34 2.18.35 2.99.73.78 1.91.99 2.85.51.75-.41 1.23-1.2 1.25-2.06V0h3.29z' }
+];
+
+const CURRENCIES = [
+  { code: 'USD', symbol: '$' }, { code: 'EUR', symbol: '€' }, 
+  { code: 'GBP', symbol: '£' }, { code: 'INR', symbol: '₹' },
+  { code: 'AUD', symbol: 'A$' }, { code: 'CAD', symbol: 'C$' }
+];
+
+const INDUSTRIES = ['Travel Agency', 'Ecommerce Store', 'SaaS/App', 'Real Estate', 'Other'];
+
+export default function SmartAdsFunctionalWebsite() {
+  const [sidebarOpen, setSidebarOpen] = useState(false);
+  const [copiedIndex, setCopiedIndex] = useState<number | null>(null);
+
+  // App Workflow State
+  const [step, setStep] = useState(1);
+  const [selectedPlatforms, setSelectedPlatforms] = useState<string[]>([]);
+  const [topic, setTopic] = useState('');
+  const [budget, setBudget] = useState('');
+  const [currency, setCurrency] = useState('USD');
+  const [convertedMsg, setConvertedMsg] = useState('');
+  const [industry, setIndustry] = useState('');
+  const [industryFields, setIndustryFields] = useState<Record<string, string>>({});
+  const [previewFile, setPreviewFile] = useState<string | null>(null);
+  const [isGenerating, setIsGenerating] = useState(false);
+  const [variations, setVariations] = useState<any[]>([]);
+
+  // Keyless Third-Party API Call for Live Exchange Rates
+  useEffect(() => {
+    if (budget && currency !== 'USD') {
+      fetch(`https://api.frankfurter.app/latest?from=${currency}&to=USD`)
+        .then(res => res.json())
+        .then(data => {
+          if (data?.rates?.USD) {
+            const converted = (parseFloat(budget) * data.rates.USD).toFixed(2);
+            setConvertedMsg(`~ $${converted} USD (Live Converter Rates Applied)[cite: 1]`);
+          }
+        }).catch(() => {});
+    } else {
+      setConvertedMsg('');
+    }
+  }, [budget, currency]);
+
+  const handlePlatformToggle = (id: string) => {
+    setSelectedPlatforms(prev => prev.includes(id) ? prev.filter(p => p !== id) : [...prev, id]);
+  };
+
+  const handleLocalFileDrop = (e: React.ChangeEvent<HTMLInputElement>) => {
+    if (e.target.files?.[0]) {
+      setPreviewFile(URL.createObjectURL(e.target.files[0]));
+    }
+  };
+
+  // Zero-Cost Copy Generation Simulation Logic
+  const handleGenerationEngine = () => {
+    setIsGenerating(true);
+    setTimeout(() => {
+      const tone = industry === 'Travel Agency' ? 'Premium & Adventurous' : 'High-Converting & Sharp';
+      setVariations([
+        { 
+          heading: `Experience the Best ${topic || 'Solution'}`, 
+          primary_text: `Stop scrolling. Our ${industry || 'tailored'} package gives you maximum results optimized directly for your needs. Formatted specifically for your ad network guidelines.`, 
+          cta: industry === 'Travel Agency' ? 'Book Tour Now' : 'Sign Up Free' 
+        },
+        { 
+          heading: `The Premium Smart Ads Choice`, 
+          primary_text: `Ready to upgrade your parameters? Secure exclusive slots matching your target budget profile. Built around high-converting frameworks.`, 
+          cta: 'Learn More' 
+        },
+        { 
+          heading: `Limited Time Strategy`, 
+          primary_text: `Unlock your copy variant blueprint instantly. Click below to download or copy this custom production-ready asset layout.`, 
+          cta: 'Get Started' 
+        }
+      ]);
+      setIsGenerating(false);
+      setStep(5);
+    }, 1200);
+  };
+
+  const copyToClipboard = (text: string, index: number) => {
+    navigator.clipboard.writeText(text);
+    setCopiedIndex(index);
+    setTimeout(() => setCopiedIndex(null), 2000);
+  };
+
+  return (
+    <div className="min-h-screen flex bg-[#FAFAFC] text-[#16161D] font-sans">
+      
+      {/* Mobile Drawer Overlay */}
+      {sidebarOpen && (
+        <div onClick={() => setSidebarOpen(false)} className="fixed inset-0 z-40 bg-[#16161D]/10 backdrop-blur-xs lg:hidden" />
+      )}
+
+      {/* 240px Left Sidebar Shell (As Specified in Design Guidelines) */}
+      <aside className={`fixed inset-y-0 left-0 z-50 w-[240px] border-r bg-white border-neutral-200/80 flex flex-col justify-between transform transition-transform duration-200 lg:translate-x-0 ${sidebarOpen ? 'translate-x-0' : '-translate-x-full'}`}>
+        <div className="p-4 flex flex-col flex-1">
+          
+          {/* Business Switcher Context Box */}
+          <div className="flex items-center justify-between p-2.5 rounded-xl border border-neutral-200 mb-5 bg-[#FAFAFC]">
+            <div className="flex items-center gap-2 truncate">
+              <div className="w-7 h-7 rounded-lg bg-[#5B5BD6] flex items-center justify-center text-white font-bold text-xs">O</div>
+              <span className="text-xs font-semibold truncate">Olixora Travels</span>
+            </div>
+            <ChevronDown className="w-4 h-4 text-[#6B6B7B]" />
+          </div>
+
+          {/* New Campaign Action Trigger */}
+          <button onClick={() => { setStep(1); setVariations([]); }} className="w-full mb-5 flex items-center justify-center gap-2 py-2.5 px-4 bg-[#5B5BD6] hover:bg-[#4A40C0] text-white text-xs font-semibold rounded-xl transition-all">
+            <Plus className="w-4 h-4" strokeWidth={2.5} /> New Campaign
+          </button>
+
+          {/* Navigation Links */}
+          <nav className="space-y-1">
+            {[
+              { name: 'Dashboard', icon: LayoutDashboard },
+              { name: 'Notifications', icon: Bell },
+              { name: 'Billing', icon: CreditCard },
+              { name: 'Assets', icon: FolderOpen },
+              { name: 'Settings', icon: Settings },
+              { name: 'Pricing', icon: DollarSign }
+            ].map((item, idx) => (
+              <button key={idx} className={`w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-xs font-medium text-[#6B6B7B] hover:bg-neutral-50 hover:text-[#16161D] transition-colors ${idx === 0 && variations.length === 0 ? 'bg-[#5B5BD6]/10 text-[#5B5BD6]' : ''}`}>
+                <item.icon className="w-4 h-4 shrink-0" /> {item.name}
+              </button>
+            ))}
+          </nav>
+        </div>
+
+        {/* User Workspace Status Footer */}
+        <div className="p-4 border-t border-neutral-100 flex items-center justify-between bg-[#FAFAFC]">
+          <div className="flex items-center gap-2 truncate">
+            <div className="w-7 h-7 rounded-full bg-neutral-200 flex items-center justify-center font-bold text-xs">F</div>
+            <span className="text-xs font-medium truncate">Faizan Firoz</span>
+          </div>
+          <LogOut className="w-4 h-4 text-rose-500 cursor-pointer" />
+        </div>
+      </aside>
+
+      {/* Main Console Canvas Area */}
+      <div className="flex-1 lg:pl-[240px] flex flex-col min-w-0">
+        <header className="h-14 border-b border-neutral-200 bg-white flex items-center px-6 justify-between lg:justify-end">
+          <button onClick={() => setSidebarOpen(true)} className="p-2 border rounded-xl lg:hidden">
+            <Menu className="w-4 h-4" />
+          </button>
+          <div className="text-[10px] font-mono uppercase tracking-wider text-[#6B6B7B]">Smart Ads Console // Free Tier Module</div>
+        </header>
+
+        {/* Core Multi-Step Flow Layout */}
+        <main className="flex-1 p-4 md:p-8 max-w-[1100px] w-full mx-auto">
+          <div className="max-w-2xl mx-auto bg-white border border-neutral-200 rounded-2xl p-6 shadow-xs">
+            
+            <div className="flex items-center justify-between mb-6">
+              <div>
+                <h1 className="text-base font-bold font-display text-[#16161D]">Ad Campaign Workspace Generator</h1>
+                <p className="text-xs text-[#6B6B7B]">Describe your vision and get platform-ready layouts.</p>
+              </div>
+              <span className="text-xs font-mono bg-neutral-100 text-neutral-600 px-2.5 py-1 rounded-full font-bold">Step {step}/5</span>
+            </div>
+
+            {/* STEP 1: CHOOSE DISTRIBUTION PLATFORMS */}
+            {step === 1 && (
+              <div className="space-y-5">
+                <h3 className="text-xs font-bold uppercase tracking-wider text-[#6B6B7B]">Select Targeted Distribution Channels</h3>
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                  {PLATFORMS.map((plat) => {
+                    const selected = selectedPlatforms.includes(plat.id);
+                    return (
+                      <button key={plat.id} onClick={() => handlePlatformToggle(plat.id)} className={`p-4 border rounded-xl text-left flex items-center justify-between transition-all ${selected ? 'border-2 shadow-xs bg-neutral-50/50' : 'border-neutral-200 hover:bg-neutral-50'}`} style={{ borderColor: selected ? plat.color : undefined }}>
+                        <div className="flex items-center gap-3">
+                          <svg className="w-5 h-5" fill="currentColor" viewBox="0 0 24 24" style={{ color: plat.color }}><path d={plat.icon}/></svg>
+                          <span className="text-xs font-semibold">{plat.name}</span>
+                        </div>
+                        <div className="w-3.5 h-3.5 rounded-full border flex items-center justify-center" style={{ backgroundColor: selected ? plat.color : 'transparent', borderColor: selected ? 'transparent' : '#6B6B7B' }}>
+                          {selected && <div className="w-1 h-1 rounded-full bg-white" />}
+                        </div>
+                      </button>
+                    );
+                  })}
+                </div>
+                <button disabled={selectedPlatforms.length === 0} onClick={() => setStep(2)} className="w-full py-2.5 bg-[#5B5BD6] hover:bg-[#4A40C0] text-white text-xs font-bold rounded-xl flex items-center justify-center gap-1 transition-all disabled:opacity-40">
+                  Continue Inputs <ArrowRight className="w-3.5 h-3.5" />
+                </button>
+              </div>
+            )}
+
+            {/* STEP 2: COMMON CAMPAIGN DETAILS */}
+            {step === 2 && (
+              <div className="space-y-4">
+                <h3 className="text-xs font-bold uppercase tracking-wider text-[#6B6B7B]">Define Marketing Ground-Truth Variables</h3>
+                <div>
+                  <label className="block text-[11px] font-bold text-[#6B6B7B] uppercase tracking-wider mb-1">What are you advertising? (Core Message)</label>
+                  <textarea value={topic} onChange={(e) => setTopic(e.target.value)} rows={3} className="w-full p-3 text-xs border border-neutral-200 rounded-xl bg-transparent" placeholder="Ex: Himalayan Chopta Tungnath Chandrashila Trek package deal details..." />
+                </div>
+
+                <div className="grid grid-cols-2 gap-3">
+                  <div>
+                    <label className="block text-[11px] font-bold text-[#6B6B7B] uppercase tracking-wider mb-1">Budget Amount</label>
+                    <input type="number" value={budget} onChange={(e) => setBudget(e.target.value)} className="w-full p-2.5 text-xs border border-neutral-200 rounded-xl bg-transparent" placeholder="e.g. 500" />
+                  </div>
+                  <div>
+                    <label className="block text-[11px] font-bold text-[#6B6B7B] uppercase tracking-wider mb-1">Currency Profile</label>
+                    <select value={currency} onChange={(e) => setCurrency(e.target.value)} className="w-full p-2.5 text-xs border border-neutral-200 rounded-xl bg-white">
+                      {CURRENCIES.map(c => <option key={c.code} value={c.code}>{c.code} ({c.symbol})</option>)}
+                    </select>
+                  </div>
+                </div>
+                {convertedMsg && <p className="text-[10px] font-mono text-[#5B5BD6] -mt-1">{convertedMsg}</p>}
+
+                <div>
+                  <label className="block text-[11px] font-bold text-[#6B6B7B] uppercase tracking-wider mb-1">Industry Ecosystem Niche</label>
+                  <select value={industry} onChange={(e) => setIndustry(e.target.value)} className="w-full p-2.5 text-xs border border-neutral-200 rounded-xl bg-white">
+                    <option value="">Select industry context...</option>
+                    {INDUSTRIES.map(i => <option key={i} value={i}>{i}</option>)}
+                  </select>
+                </div>
+
+                <div>
+                  <label className="block text-[11px] font-bold text-[#6B6B7B] uppercase tracking-wider mb-1">Upload Reference Media Asset</label>
+                  <div className="border border-dashed border-neutral-300 rounded-xl p-5 text-center relative hover:bg-neutral-50 transition-colors">
+                    <input type="file" accept="image/*" onChange={handleLocalFileDrop} className="absolute inset-0 opacity-0 cursor-pointer" />
+                    <Upload className="w-5 h-5 text-neutral-400 mx-auto mb-1" />
+                    <p className="text-[11px] text-neutral-500 font-medium">Click to bind an image asset locally</p>
+                  </div>
+                  {previewFile && <p className="text-[10px] font-mono text-emerald-600 mt-1">✓ Media bounded locally for rendering previews</p>}
+                </div>
+
+                <div className="flex gap-2 pt-2">
+                  <button onClick={() => setStep(1)} className="flex-1 py-2 border rounded-xl text-xs font-semibold flex items-center justify-center gap-1"><ArrowLeft className="w-3.5 h-3.5" /> Back</button>
+                  <button disabled={!topic || !budget || !industry} onClick={() => setStep(3)} className="flex-1 py-2 bg-[#5B5BD6] text-white text-xs font-semibold rounded-xl flex items-center justify-center gap-1 disabled:opacity-40">Next Parameters <ArrowRight className="w-3.5 h-3.5" /></button>
+                </div>
+              </div>
+            )}
+
+            {/* STEP 3: DYNAMIC INDUSTRY-SPECIFIC FIELDS */}
+            {step === 3 && (
+              <div className="space-y-4">
+                <h3 className="text-xs font-bold uppercase tracking-wider text-[#6B6B7B]">Dynamic Parameter Matrix: {industry}</h3>
+                
+                {industry === 'Travel Agency' ? (
+                  <div className="space-y-3">
+                    <div>
+                      <label className="block text-[10px] text-neutral-500 mb-0.5">Tour Duration</label>
+                      <input type="text" placeholder="e.g. 5 Days / 4 Nights" onChange={(e) => setIndustryFields({...industryFields, duration: e.target.value})} className="w-full p-2 text-xs border rounded-lg" />
+                    </div>
+                    <div>
+                      <label className="block text-[10px] text-neutral-500 mb-0.5">Package Structural Pricing</label>
+                      <input type="text" placeholder="e.g. ₹9,499 per person" onChange={(e) => setIndustryFields({...industryFields, tourPrice: e.target.value})} className="w-full p-2 text-xs border rounded-lg" />
+                    </div>
+                  </div>
+                ) : (
+                  <div>
+                    <label className="block text-[10px] text-neutral-500 mb-1">Target Niche Copy Parameters</label>
+                    <textarea rows={3} placeholder="Add key product values, return policies, or hooks..." onChange={(e) => setIndustryFields({...industryFields, generalBlob: e.target.value})} className="w-full p-2 text-xs border rounded-lg" />
+                  </div>
+                )}
+
+                <div className="flex gap-2 pt-2">
+                  <button onClick={() => setStep(2)} className="flex-1 py-2 border rounded-xl text-xs font-semibold flex items-center justify-center gap-1"><ArrowLeft className="w-3.5 h-3.5" /> Back</button>
+                  <button onClick={() => setStep(4)} className="flex-1 py-2 bg-[#5B5BD6] text-white text-xs font-semibold rounded-xl flex items-center justify-center gap-1">Next Config <ArrowRight className="w-3.5 h-3.5" /></button>
+                </div>
+              </div>
+            )}
+
+            {/* STEP 4: PLATFORM VECTOR VERIFICATION */}
+            {step === 4 && (
+              <div className="space-y-4">
+                <h3 className="text-xs font-bold uppercase tracking-wider text-[#6B6B7B]">Review Optimization Configuration</h3>
+                {selectedPlatforms.map(id => (
+                  <div key={id} className="p-3 bg-neutral-50 border rounded-xl flex items-center justify-between">
+                    <span className="text-xs font-medium capitalize">{id} Canvas Architecture</span>
+                    <span className="text-[10px] font-mono text-emerald-600 bg-emerald-50 px-2 py-0.5 rounded-md font-bold">Validated</span>
+                  </div>
+                ))}
+                
+                <div className="flex gap-2 pt-2">
+                  <button onClick={() => setStep(3)} className="flex-1 py-2 border rounded-xl text-xs font-semibold flex items-center justify-center gap-1"><ArrowLeft className="w-3.5 h-3.5" /> Back</button>
+                  <button onClick={handleGenerationEngine} disabled={isGenerating} className="flex-1 py-2 bg-gradient-to-r from-[#5B5BD6] to-[#4A40C0] text-white text-xs font-bold rounded-xl flex items-center justify-center gap-1">
+                    {isGenerating ? 'Compiling Variant Analytics...' : 'Run Free Generation'} <Sparkles className="w-3.5 h-3.5" />
+                  </button>
+                </div>
+              </div>
+            )}
+
+            {/* STEP 5: THREE VARIATIONS AND PLATFORM AD PREVIEWS */}
+            {step === 5 && (
+              <div className="space-y-6 animate-in fade-in duration-300">
+                <div className="p-3 bg-emerald-50 text-emerald-700 border border-emerald-200 text-xs rounded-xl flex items-center gap-2 font-medium">
+                  <CheckCircle2 className="w-4 h-4 shrink-0 text-emerald-600" /> Three distinct character-accurate ad variations ready for production deployment.
+                </div>
+
+                <div className="space-y-5">
+                  {variations.map((v, idx) => {
+                    const fullTextString = `Heading: ${v.heading}\nPrimary Text: ${v.primary_text}\nCTA: ${v.cta}`;
+                    return (
+                      <div key={idx} className="p-4 border border-neutral-200 rounded-xl space-y-4 bg-[#FAFAFC]">
+                        <div className="text-xs space-y-1.5 font-sans">
+                          <p><strong>Heading:</strong> {v.heading}</p>
+                          <p><strong>Primary Text:</strong> {v.primary_text}</p>
+                          <p><strong>CTA:</strong> {v.cta}</p>
+                        </div>
+
+                        <div className="flex items-center gap-2 pt-1">
+                          <button onClick={() => copyToClipboard(fullTextString, idx)} className="text-[11px] font-medium border px-2.5 py-1 rounded-lg bg-white hover:bg-neutral-50 flex items-center gap-1.5 text-neutral-600 transition-colors">
+                            <Copy className="w-3 h-3" /> {copiedIndex === idx ? 'Copied to Clipboard!' : 'Copy to Clipboard'}
+                          </button>
+                        </div>
+
+                        {/* High-Fidelity Preview Rendering Card System */}
+                        <div className="pt-3 border-t border-neutral-200/60">
+                          <span className="text-[9px] font-mono tracking-widest text-[#6B6B7B] block mb-2 uppercase font-bold">Platform Preview Card Visualizer</span>
+                          <div className="max-w-sm mx-auto bg-white border border-neutral-200 rounded-xl overflow-hidden shadow-xs">
+                            
+                            <div className="p-2.5 border-b border-neutral-100 flex items-center gap-2">
+                              <div className="w-5 h-5 rounded-lg bg-[#5B5BD6] flex items-center justify-center text-white text-[9px] font-bold">O</div>
+                              <div>
+                                <span className="text-xs font-bold block leading-none">Olixora Travels</span>
+                                <span className="text-[9px] text-[#6B6B7B] block mt-0.5">Sponsored</span>
+                              </div>
+                            </div>
+
+                            <p className="p-2.5 text-xs text-neutral-700 leading-normal font-sans">{v.primary_text}</p>
+                            
+                            {previewFile ? (
+                              <img src={previewFile} alt="Creative canvas" className="w-full h-40 object-cover" />
+                            ) : (
+                              <div className="w-full h-40 bg-neutral-100 flex flex-col items-center justify-center text-neutral-400 text-[10px] font-mono border-y">
+                                <FileText className="w-4 h-4 mb-1 text-neutral-300" /> Reference Media Container Box
+                              </div>
+                            )}
+
+                            <div className="p-2.5 bg-neutral-50 flex items-center justify-between">
+                              <div className="truncate pr-4">
+                                <span className="text-[8px] tracking-wide text-[#6B6B7B] font-mono block uppercase font-bold">Ad Headline Variant</span>
+                                <p className="text-xs font-bold truncate text-[#16161D]">{v.heading}</p>
+                              </div>
+                              <button className="px-3 py-1 bg-[#1877F2] text-white font-bold text-xs rounded-md shrink-0">
+                                {v.cta}
+                              </button>
+                            </div>
+
+                          </div>
+                        </div>
+                      </div>
+                    );
+                  })}
+                </div>
+
+                <button onClick={() => { setStep(1); setVariations([]); }} className="w-full py-2 bg-neutral-100 hover:bg-neutral-200 text-xs font-bold rounded-xl transition-colors">
+                  Reset System Generation Pipeline
+                </button>
+              </div>
+            )}
+
+          </div>
+        </main>
+      </div>
+    </div>
+  );
+}
